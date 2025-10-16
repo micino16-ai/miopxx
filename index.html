@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Missione Segreta — Gatto delle Tasse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Bungee&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-dark:#121c1f;
+  --panel-dark:#1e2a2f;
+  --accent-green:#25d366;
+  --text-light:#e1e1e1;
+  --muted:#a3b1b8;
+}
+body{
+  margin:0;
+  font-family:sans-serif;
+  background-color:var(--bg-dark);
+  color:var(--text-light);
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  flex-direction:column;
+}
+button{cursor:pointer;}
+.notif{
+  width:300px;
+  max-width:90vw;
+  background-color:var(--panel-dark);
+  color:var(--text-light);
+  padding:14px 16px;
+  border-radius:12px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  box-shadow:0 5px 20px rgba(0,0,0,0.4);
+  gap:10px;
+  position:relative;
+  z-index:10;
+}
+.notif .top-row{
+  display:flex;
+  align-items:center;
+  width:100%;
+  gap:10px;
+}
+.notif .dot{width:40px;height:40px;border-radius:50%;background-color:var(--accent-green);display:flex;align-items:center;justify-content:center;font-weight:bold;color:#001200;}
+.notif .txt{flex:1;}
+.notif .txt .title{font-family:'Fredoka One', cursive; font-weight:bold;}
+.action-buttons{
+  margin-top:10px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  width:100%;
+  opacity:0;
+  pointer-events:none;
+  transition: opacity 0.6s ease;
+}
+.action-buttons.show{
+  opacity:1;
+  pointer-events:auto;
+}
+.action-buttons button{
+  font-family:sans-serif;
+  font-weight:bold;
+  background:transparent;
+  color:var(--text-light);
+  border:none;
+  padding:8px;
+  border-radius:8px;
+}
+.action-buttons button:hover{background:rgba(255,255,255,0.05);}
+.main{
+  width:360px; max-width:95vw; height:0px;
+  background-color:var(--panel-dark);
+  border-radius:12px;
+  display:flex; flex-direction:column; overflow:hidden;
+  box-shadow:0 10px 50px rgba(0,0,0,0.6);
+  transition: all 0.8s ease;
+  display:none;
+  pointer-events:none;
+}
+.main.show{
+  pointer-events:auto;
+}
+.chat-header{display:flex; align-items:center; padding:10px; border-bottom:1px solid rgba(255,255,255,0.1);}
+.avatar{width:40px;height:40px;border-radius:50%;background-color:var(--accent-green);display:flex;align-items:center;justify-content:center;font-weight:bold;color:#001200;margin-right:10px; font-family:'Fredoka One', cursive;}
+.chat-body{flex:1; padding:12px; display:flex; flex-direction:column; gap:10px; overflow-y:auto; font-family:sans-serif;}
+.bubble{max-width:70%; padding:10px 14px; border-radius:12px; word-break:break-word;}
+.bubble.me{background-color:#056162;color:#dfffd6; align-self:flex-end; border-bottom-right-radius:4px;}
+.bubble.cat{background-color:#1f2c30; color:var(--text-light); align-self:flex-start; border-bottom-left-radius:4px; border:1px solid rgba(255,255,255,0.05);}
+.options{display:none; flex-direction:column; padding:10px; gap:8px; border-top:1px solid rgba(255,255,255,0.05);}
+.opt-btn{padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.1); background:transparent; color:var(--text-light); cursor:pointer; text-align:left; font-family:sans-serif;}
+.opt-btn:hover{background:rgba(255,255,255,0.05);}
+.status{font-family:'Share Tech Mono', monospace; font-size:12px; color:var(--muted);}
+.input-bar{
+  display:none;
+  padding:10px;
+  background:rgba(255,255,255,0.05);
+  border-radius:12px;
+  color:var(--muted);
+  cursor:pointer;
+  text-align:left;
+  font-family:sans-serif;
+}
+#startMission{
+  font-family:'Bungee', cursive;
+  font-size:36px;
+  color:var(--accent-green);
+  cursor:pointer;
+  text-align:center;
+  display:none;
+  opacity:0;
+  transition: opacity 0.8s ease;
+  position:relative;
+  z-index:1000;
+  pointer-events:auto;
+}
+#note{
+  display:none;
+  background-color:white;
+  color:black;
+  width:300px;
+  max-width:90vw;
+  padding:20px;
+  border-radius:12px;
+  text-align:center;
+  font-family:sans-serif;
+  position:relative;
+  top:0;
+  box-shadow:0 5px 20px rgba(0,0,0,0.4);
+}
+#memoryGrid{
+  display:grid;
+  grid-template-columns:repeat(4, 60px);
+  gap:10px;
+  margin-top:20px;
+}
+.card{
+  width:60px;
+  height:60px;
+  background:var(--panel-dark);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:24px;
+  color:white;
+  font-weight:bold;
+}
+.fail-screen{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background-color:black;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:red;
+  font-family:sans-serif;
+  font-size:28px;
+  text-align:center;
+}
+#finalMessage{
+  margin-top:15px;
+  font-size:18px;
+  color:#25d366;
+  font-family:'Fredoka One', cursive;
+  text-align:center;
+}
+</style>
+</head>
+<body>
+
+<div class="notif" id="notif">
+  <div class="top-row">
+    <div class="dot">G</div>
+    <div class="txt">
+      <div class="title">💬 Gatto delle Tasse 😼</div>
+      <div class="sub">Hai un nuovo messaggio</div>
+    </div>
+  </div>
+  <div class="action-buttons" id="actionButtons">
+    <button onclick="startChat()">Leggi Messaggio</button>
+    <button onclick="ignoreMsg()">Ignora Messaggio</button>
+  </div>
+</div>
+
+<div class="main" id="mainPanel">
+  <div class="chat-header">
+    <div class="avatar">G</div>
+    <div class="meta">
+      <div class="name">Gatto delle Tasse 😼</div>
+      <div class="status">online</div>
+    </div>
+  </div>
+  <div class="chat-body" id="chatBody"></div>
+  <div class="input-bar" id="inputBar" onclick="showOptions()">Scrivi un messaggio...</div>
+  <div class="options" id="optionsArea">
+    <button class="opt-btn" onclick="sendChoice(1)">Questo lo dici tu!</button>
+    <button class="opt-btn" onclick="sendChoice(2)">Ridammi il mio regalo!</button>
+  </div>
+</div>
+
+<div id="startMission" onclick="showNote()">CONTINUA MISSIONE</div>
+
+<div id="note">
+  <p>So che la memoria non è il tuo forte... Ma per riavere il regalo devi fare uno sforzo 😌</p>
+  <button id="solveCrossword" onclick="showCrossword()">Risolvi memory</button>
+</div>
+
+<div id="memoryGrid"></div> <!-- Memory fuori dal foglietto -->
+<div id="finalMessage"></div> <!-- Messaggio finale -->
+
+<script>
+const notif = document.getElementById('notif');
+const actionButtons = document.getElementById('actionButtons');
+const main = document.getElementById('mainPanel');
+const chatBody = document.getElementById('chatBody');
+const inputBar = document.getElementById('inputBar');
+const optionsArea = document.getElementById('optionsArea');
+const startMission = document.getElementById('startMission');
+const note = document.getElementById('note');
+const memoryGrid = document.getElementById('memoryGrid');
+const finalMessage = document.getElementById('finalMessage');
+
+const gattoMessage = `Sei riuscito ad arrivare al secondo indizio... Ma non illuderti che sia finita qui! Non riuscirai mai a riavere il tuo regalo! 😈`;
+
+notif.addEventListener('click', ()=>{
+  actionButtons.classList.add('show');
+});
+
+function ignoreMsg(){
+  notif.style.display='none';
+  actionButtons.style.display='none';
+  const failScreen = document.createElement('div');
+  failScreen.className='fail-screen';
+  failScreen.innerHTML='❌ MISSIONE FALLITA, IL GATTO DELLE TASSE HA VINTO! ❌';
+  document.body.appendChild(failScreen);
+}
+
+function startChat(){
+  notif.style.display='none';
+  actionButtons.style.display='none';
+  main.style.display='flex';
+  main.classList.add('show');
+  main.style.height='0px';
+  setTimeout(()=>{main.style.height='500px';},50);
+  appendCatMessage(gattoMessage,()=>{
+    inputBar.style.display='block';
+  });
+}
+
+function appendCatMessage(msg, callback){
+  const bubble = document.createElement('div');
+  bubble.className='bubble cat';
+  bubble.textContent = msg;
+  chatBody.appendChild(bubble);
+  chatBody.scrollTop = chatBody.scrollHeight;
+  if(callback) setTimeout(callback,500);
+}
+
+function showOptions(){
+  inputBar.style.display='none';
+  optionsArea.style.display='flex';
+}
+
+function sendChoice(n){
+  optionsArea.style.display='none';
+  const choices = {
+    1:'Questo lo dici tu!',
+    2:'Ridammi il mio regalo!'
+  };
+  const userBubble = document.createElement('div');
+  userBubble.className='bubble me';
+  userBubble.textContent = choices[n];
+  chatBody.appendChild(userBubble);
+  chatBody.scrollTop = chatBody.scrollHeight;
+
+  // Chiude la chat senza messaggio extra
+  setTimeout(()=>{
+    shutDownChat();
+  },1500);
+}
+
+function shutDownChat(){
+  main.style.height='0px';
+  main.style.pointerEvents='none';
+  setTimeout(()=>{
+    main.style.display='none';
+    startMission.style.display='block';
+    setTimeout(()=>{startMission.style.opacity='1';},50);
+  },800);
+}
+
+function showNote(){
+  startMission.style.display='none';
+  note.style.display='block';
+}
+
+// Memory game
+let cardsArray = ['P','I','A','D','A','🍕','🥓','🧀','🌯','🥬'];
+let gameCards = [...cardsArray, ...cardsArray];
+let firstCard=null, secondCard=null, lock=false, matched=0, tries=0;
+
+function shuffle(array){
+  for(let i=array.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [array[i], array[j]]=[array[j], array[i]];
+  }
+}
+
+function showCrossword(){
+  note.style.display = 'none';
+  memoryGrid.innerHTML = '';
+  finalMessage.innerHTML = ''; // reset messaggio
+  matched = 0;
+firstCard = null;
+  secondCard = null;
+  lock = false;
+  tries = 0;
+  shuffle(gameCards);
+  gameCards.forEach(v => {
+    const c = document.createElement('div');
+    c.className = 'card';
+    c.dataset.value = v;
+    c.onclick = () => flip(c);
+    memoryGrid.appendChild(c);
+  });
+}
+
+function flip(c){
+  if(lock || c.classList.contains('flipped')) return;
+  c.classList.add('flipped');
+  c.textContent = c.dataset.value;
+
+  if(!firstCard){
+    firstCard = c;
+  } else {
+    secondCard = c;
+    lock = true;
+    tries++;
+    if(firstCard.dataset.value === secondCard.dataset.value){
+      matched += 2;
+      resetCards();
+      if(matched === gameCards.length){
+        // Messaggio finale sotto il memory
+        finalMessage.innerHTML = `🎉 Complimenti! Per trovare la seconda tappa basta riordinare le lettere presenti nel memory (fatti aiutare anche dalle immagini 😉). 
+Direi che ti puoi concedere una meritata pausa, avrai anche il pancino che brontola... 
+Ricordati che è il tuo compleanno, quindi il portafoglio non è ammesso! Buon appetito! 😋`;
+      }
+    } else {
+      setTimeout(()=> {
+        firstCard.textContent='';
+        firstCard.classList.remove('flipped');
+        secondCard.textContent='';
+        secondCard.classList.remove('flipped');
+        resetCards();
+      }, 1000);
+    }
+  }
+}
+
+function resetCards(){
+  firstCard = null;
+  secondCard = null;
+  lock = false;
+}
+</script>
+</body>
+</html>
